@@ -1,0 +1,32 @@
+Word Hop · frequency-graded word banks (js/frequency-words.js)
+================================================================
+
+About 6,000 practice words per learning language (English, German, Spanish,
+French, Chinese), graded A1–C2 by word frequency. The levels are frequency
+bands referenced to CEFR; they are not an official CEFR or HSK list and do not
+measure language ability. Glosses were selected automatically and the A1 level
+was reviewed by hand; mistakes remain possible.
+
+This data file is licensed under the Creative Commons Attribution-ShareAlike
+4.0 International License (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+It is adapted from:
+
+- wordfreq 3.1.1 word frequency lists, by Robyn Speer, data licensed CC BY-SA 4.0.
+  https://github.com/rspeer/wordfreq
+- WikDict bilingual dictionaries (snapshot 2026-06), built from Wiktionary by
+  Karl Bartel, licensed CC BY-SA.
+  https://www.wikdict.com/  ·  Wiktionary contributors: https://www.wiktionary.org/
+- CC-CEDICT Chinese–English dictionary, by MDBG and contributors, licensed CC BY-SA 4.0.
+  https://www.mdbg.net/chinese/dictionary?page=cedict
+- ECDICT English–Chinese dictionary by skywind3000, licensed MIT (see ECDICT-LICENSE).
+  https://github.com/skywind3000/ECDICT
+
+Build-time tools that shaped the selection but whose data is not included:
+spaCy lemma lookup tables (spacy-lookups-data, MIT) and the Snowball stop-word
+lists distributed with NLTK.
+
+The game's code is not covered by this license; only the word data is.
+Rebuild with scripts/build-frequency-banks.py; reviewed fixes are in
+data/frequency-overrides.json.

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a1c2c" />
+    <meta name="description" content="像素跑酷背单词：走位穿过正确的单词之门。" data-i18n-attr="content" />
+    <title>单词岔路口 · Word Hop</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%231a1c2c' d='M1 0h1v1h1v1h1v1h8V2h1V1h1V0h1v16H0V0z'/%3E%3Cpath fill='%23ef7d57' d='M1 3h14v6H1z'/%3E%3Cpath fill='%23f4f4f4' d='M1 9h14v4H2v-1H1z'/%3E%3Cpath fill='%231a1c2c' d='M4 6h2v2H4zm6 0h2v2h-2zM7 9h2v1H7z'/%3E%3Cpath fill='%2341a6f6' d='M3 14h10v2H3z'/%3E%3C/svg%3E" />
+    <!-- Fusion Pixel (OFL-1.1). unicode-range slices mean only the glyphs on screen are downloaded. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vp-tw/cjk-web-fonts-fusion-pixel-font@0.0.1/dist/12px/proportional/zh_hans/Fusion-Pixel-12px-Proportional-Simplified-Chinese.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      // If the game modules never load, say so instead of leaving buttons that do nothing.
+      window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+        if (!window.wordHopReady) document.documentElement.classList.add('boot-failed');
+      }, 6000));
+    </script>
+    <script type="module" src="./js/main.js" onerror="document.documentElement.classList.add('boot-failed')"></script>
+  </head>
+  <body>
+    <main class="app">
+      <section class="stage" id="stage" data-phase="title" aria-label="单词岔路口游戏" data-i18n-attr="aria-label">
+        <canvas id="world" role="img" aria-label="道路画面：移动鼠标、拖动或按方向键，带角色穿过正确的门" data-i18n-attr="aria-label"></canvas>
+
+        <header class="hud" id="hud">
+          <div class="hud-item hud-score" title="积分" data-i18n-attr="title"><span class="icon" data-icon="star"></span><strong id="score">0</strong></div>
+          <div class="hud-item hud-combo" id="combo-box" title="连续答对" data-i18n-attr="title"><span class="icon" data-icon="flame"></span><strong id="combo">0</strong></div>
+          <div class="hud-item hud-coins" title="金币" data-i18n-attr="title"><span class="icon" data-icon="coin"></span><strong id="coins">0</strong></div>
+          <div class="hud-item hud-progress" title="进度" data-i18n-attr="title"><span id="progress-text">0/0</span><span class="meter" aria-hidden="true"><i id="progress-bar"></i></span></div>
+          <div class="hud-speed" title="速度（− / + 键）" data-i18n-attr="title">
+            <button type="button" id="speed-down" aria-label="减速" data-i18n-attr="aria-label">−</button><output id="speed-value">1.0×</output><button type="button" id="speed-up" aria-label="加速" data-i18n-attr="aria-label">+</button>
+          </div>
+          <button type="button" class="hud-button" id="sound-button" aria-label="声音：开" aria-pressed="true"><span class="icon" data-icon="sound"></span></button>
+          <button type="button" class="hud-button" id="pause-button" aria-label="暂停（P 或 Esc）" title="暂停：P 或 Esc" data-i18n-attr="aria-label title"><span class="icon" data-icon="pause"></span><span class="pause-label" data-i18n>暂停</span><kbd>P</kbd></button>
+        </header>
+
+        <div class="banner" id="banner" data-mode="idle" aria-live="polite">
+          <div class="banner-tag" id="banner-tag"></div>
+          <div class="banner-main" id="banner-main"></div>
+          <div class="banner-sub" id="banner-sub"></div>
+          <p class="sr-only" id="banner-options"></p>
+        </div>
+
+        <div class="items" id="items" aria-label="道具" data-i18n-attr="aria-label">
+          <button type="button" class="item" id="shield-item" title="护盾：自动挡下一次答错（不扣分、不断连对）" aria-label="护盾" data-i18n-attr="title aria-label"><span class="icon" data-icon="shield"></span><b id="shield-count">0</b></button>
+          <button type="button" class="item" id="hourglass-item" title="沙漏：慢动作 6 秒（空格键）" aria-label="沙漏，按空格使用" data-i18n-attr="title aria-label"><span class="icon" data-icon="hourglass"></span><b id="hourglass-count">0</b><kbd data-i18n>空格</kbd></button>
+        </div>
+
+        <div class="overlay" id="title-screen">
+          <div class="panel title-panel">
+            <canvas class="portrait" id="title-portrait" width="16" height="16" aria-hidden="true"></canvas>
+            <h1 data-i18n>单词岔路口</h1>
+            <p class="subtitle" data-i18n>WORD HOP</p>
+            <p class="pitch" id="title-pitch">碰写着正确答案的门，不会就从门缝绕开。<br />每到岔路口挑一条路，终点有守门人等你。</p>
+            <p class="boot-error" role="alert" data-i18n>游戏脚本没加载成功，按钮暂时没反应。刷新页面试试；还不行就在终端重新运行 <code>npm run dev</code>。</p>
+            <p class="summary" id="setup-summary"></p>
+            <button type="button" class="btn btn-ghost" id="change-book" data-i18n>换词书</button>
+            <p class="cloud-status" id="cloud-status" role="status" data-i18n>正在读取档案…</p>
+            <button type="button" class="btn btn-ghost" id="import-profile" hidden data-i18n>导入这台设备的旧档案</button>
+            <button type="button" class="btn btn-primary" id="start-button"><span data-i18n>出发</span> <kbd>Enter</kbd></button>
+            <button type="button" class="profile-chip" id="profile-button"><b>Lv.1</b><span></span></button>
+            <button type="button" class="btn btn-ghost farm-entry" id="farm-button"><span data-i18n>我的农场</span><b id="farm-badge" hidden></b></button>
+            <button type="button" class="btn btn-ghost" id="full-version-button" hidden data-i18n>完整版 · 自定义词表</button>
+            <button type="button" class="btn btn-ghost" id="toggle-setup" aria-expanded="false" aria-controls="setup">调整路线 ▾</button>
+            <form class="setup" id="setup" hidden>
+              <fieldset><legend data-i18n>主语言</legend><div class="chips" id="native-chips"></div></fieldset>
+              <fieldset><legend data-i18n>角色</legend><div class="chips chips-characters" id="character-chips"></div></fieldset>
+              <fieldset><legend data-i18n>画风</legend><div class="chips" id="style-chips"></div></fieldset>
+              <fieldset><legend data-i18n>学习语言</legend><label class="toggle mix-toggle" id="mix-toggle-label"><input type="checkbox" id="mix-toggle" /><span data-i18n>混合多种语言</span></label><div class="chips" id="language-chips"></div></fieldset>
+              <fieldset><legend data-i18n>词汇等级 / 词库</legend><div class="chips" id="bank-chips"></div></fieldset>
+              <fieldset id="lists-field" hidden><legend data-i18n>我的词表</legend><p class="bank-note" id="lists-locked" hidden data-i18n>导入自己的单词来练习，这是完整版功能。</p><div class="chips" id="list-chips"></div><button type="button" class="btn btn-ghost" id="manage-lists" data-i18n>新建 / 管理词表</button></fieldset>
+              <p class="bank-note" id="bank-note">A1 → A2 → B1 → B2 → C1 → C2 按词频分级，每种语言约 6,000 词，参照 CEFR，但不是官方词表或能力测评；每级前 24 词为人工编写，其余取自开放词典，A1 已人工复核。词汇等级不影响跑速。<a href="./third-party/FREQUENCY-WORDS-LICENSE.txt" target="_blank" rel="noopener">词库来源与许可</a><br />考试词库来自 ECDICT 的分类标记；非官方完整考纲，自动提取的释义仍需人工复核。<a href="./third-party/ECDICT-LICENSE" target="_blank" rel="noopener">数据许可</a></p>
+              <p class="bank-note" id="bank-note-native" hidden><span data-i18n>A1 → A2 → B1 → B2 → C1 → C2 按词频分级，每种语言约 6,000 词，参照 CEFR，但不是官方词表或能力测评；每级前 24 词为人工编写，其余取自开放词典，A1 已人工复核。词汇等级不影响跑速。</span> <a href="./third-party/FREQUENCY-WORDS-LICENSE.txt" target="_blank" rel="noopener" data-i18n>词库来源与许可</a></p>
+              <fieldset><legend data-i18n>模式</legend><div class="chips" id="mode-chips"></div></fieldset>
+              <fieldset id="start-field" hidden><legend data-i18n>起点</legend><div class="chips" id="start-chips"></div></fieldset>
+              <fieldset><legend data-i18n>玩法难度</legend><div class="chips" id="difficulty-chips"></div></fieldset>
+              <fieldset><legend data-i18n>门阵</legend><div class="chips" id="layout-chips"></div></fieldset>
+              <label class="setup-speed"><span data-i18n>速度</span> <input type="range" id="setup-speed" min="0.6" max="1.6" step="0.1" value="1" /><output id="setup-speed-value">1.0×</output></label>
+              <label class="toggle"><input type="checkbox" id="voice-toggle" checked /><span data-i18n>朗读所学语言（需系统语音）</span></label>
+              <label class="toggle"><input type="checkbox" id="music-toggle" checked /><span data-i18n>背景音乐</span></label>
+              <button type="button" class="btn btn-ghost" id="replay-guide" data-i18n>重新看新手引导</button>
+            </form>
+          </div>
+        </div>
+
+        <p class="coach" id="coach" role="status" hidden></p>
+
+        <div class="overlay" id="welcome-screen" hidden>
+          <div class="panel welcome-panel" id="welcome-panel"></div>
+        </div>
+
+        <div class="overlay" id="speed-screen" hidden>
+          <div class="panel">
+            <h2 data-i18n>速度合适吗？</h2>
+            <p class="pitch" data-i18n>觉得路太长就调快，来不及看门牌就调慢。<br />以后跑步时点暂停也能调。</p>
+            <div class="speed-presets" id="speed-presets"></div>
+            <label class="setup-speed"><span data-i18n>速度</span> <input type="range" id="coach-speed" min="0.6" max="1.6" step="0.1" value="1" /><output id="coach-speed-value">1.0×</output></label>
+            <button type="button" class="btn btn-primary" id="speed-continue" data-i18n>用这个速度继续</button>
+          </div>
+        </div>
+
+        <div class="farm-bar" id="farm-bar" hidden>
+          <p class="farm-status" id="farm-status" role="status"></p>
+          <div class="farm-actions" id="farm-actions"></div>
+        </div>
+
+        <div class="overlay" id="farm-screen" hidden>
+          <div class="panel results-panel farm-panel" id="farm-panel"></div>
+        </div>
+
+        <div class="overlay" id="pause-screen" hidden>
+          <div class="panel">
+            <h2 data-i18n>歇一下</h2>
+            <p class="pitch" data-i18n>进度还在，不会在后台偷偷跑。按 P 或 Esc 继续。</p>
+            <label class="setup-speed pause-speed"><span data-i18n>速度</span> <input type="range" id="pause-speed" min="0.6" max="1.6" step="0.1" value="1" /><output id="pause-speed-value">1.0×</output></label>
+            <label class="toggle pause-toggle"><input type="checkbox" id="pause-music" checked /><span data-i18n>背景音乐</span><kbd>B</kbd></label>
+            <button type="button" class="btn btn-primary" id="resume-button"><span data-i18n>继续</span> <kbd>Esc</kbd></button>
+            <button type="button" class="btn btn-ghost" id="quit-button">结束本轮，回到起点</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="results-screen" hidden>
+          <div class="panel results-panel" id="results-panel"></div>
+        </div>
+
+        <div class="overlay" id="store-screen" hidden>
+          <div class="panel results-panel store-panel" id="store-panel"></div>
+        </div>
+
+        <div class="overlay" id="lists-screen" hidden>
+          <div class="panel results-panel lists-panel" id="lists-panel"></div>
+        </div>
+
+        <div class="overlay" id="profile-screen" hidden>
+          <div class="panel results-panel profile-panel" id="profile-panel"></div>
+        </div>
+      </section>
+      <p class="help" data-i18n>鼠标移动 · 方向键 / WASD · 空格 沙漏 · Esc 暂停 · M 静音 · B 音乐 · − / + 调速</p>
+    </main>
+  </body>
+</html>
