@@ -22,6 +22,10 @@ python3 -m http.server 8000
 
 然后打开 http://localhost:8000 。
 
+## 许可
+
+代码以 [MIT 许可](LICENSE) 开源。下面的第三方数据各自沿用原许可。
+
 ## 第三方数据
 
 - 词典释义来自 [ECDICT](https://github.com/skywind3000/ECDICT)，许可见 `third-party/ECDICT-LICENSE`。
