@@ -49,7 +49,7 @@ const el = {
 /* ---------- Settings survive a refresh; storage failures fall back to defaults ---------- */
 
 const SETTINGS_KEY = 'word-hop:settings';
-const DEFAULTS = { nativeLanguage: 'zh', bankId: 'en-A1', mixing: false, startTier: 1, modeId: 'journey', difficultyId: 'standard', layoutId: 'classic', speed: 1, characterId: 'fox', artStyle: 'pixel', voice: true, sound: true, music: true, onboarded: false };
+const DEFAULTS = { nativeLanguage: 'zh', bankId: 'cet4', mixing: false, startTier: 1, modeId: 'journey', difficultyId: 'standard', layoutId: 'classic', speed: 1, characterId: 'fox', artStyle: 'pixel', voice: true, sound: true, music: true, onboarded: false };
 // Saved settings from before 0.3.0 belong to Chinese speakers; a first visit follows the browser's language.
 const firstVisitLanguage = () => guessNativeLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
 let WORD_INDEX = new Map();
@@ -1337,7 +1337,7 @@ function buildSetup() {
     const targets = TARGET_LANGUAGES.filter((language) => nativeBanks().some((bank) => bank.language === language.id));
     el.languageChips.replaceChildren(...targets.map((language) => chip('language', language.id, languageName(language.id), language.locale, language.id === bankLanguage(settings.bankId).id)));
     el.bankChips.replaceChildren(...nativeBanks().filter((bank) => bank.language === bankLanguage(settings.bankId).id).map((bank) => chip('bank', bank.id, bankLabel(bank),
-      bank.sourceCount ? tr('{n} 可玩 · 来源标记 {source}', { n: bank.count, source: bank.sourceCount }) : tr('{n} 词 · {description}', { n: bank.count, description: tr(bank.description) }), bank.id === settings.bankId)));
+      bank.sourceCount ? tr('{n} 词', { n: bank.count }) : tr('{n} 词 · {description}', { n: bank.count, description: tr(bank.description) }), bank.id === settings.bankId)));
   }
   // Outside the iOS app the full version cannot be bought, so the field only exists where it can be.
   el.listsField.hidden = !hasFullVersion() && !hasStore();
@@ -1843,7 +1843,7 @@ function farmScene() {
 }
 
 function renderFarmBanner() {
-  setBanner('farm', tr('我的农场'), tr('钱包 {n} 金币', { n: farmWallet() }), tr('走到地边，就能播种、浇水和收获'));
+  setBanner('farm', tr('我的农场'), tr('钱包 {n} 金币', { n: farmWallet() }), '');
 }
 
 function waitText(ms) {
@@ -2093,12 +2093,17 @@ function showWelcome(step) {
     return;
   }
   welcomeLanguage = bankLanguage(settings.bankId).id;
+  const openBooks = el.welcomePanel.querySelector('.welcome-books')?.open ?? false;
   el.welcomePanel.innerHTML = `<h2></h2><p class="pitch"></p>
+    <button type="button" class="btn btn-primary" data-guide="next"></button>
+    <details class="welcome-books"><summary></summary>
     <fieldset class="welcome-exams"><legend></legend><div class="chips"></div></fieldset>
     <fieldset><legend></legend><div class="chips welcome-languages"></div><div class="chips welcome-levels" style="margin-top: 6px"></div></fieldset>
-    <button type="button" class="btn btn-primary" data-guide="next"></button><button type="button" class="btn btn-ghost" data-guide="skip"></button>`;
-  el.welcomePanel.querySelector('h2').textContent = tr('你想背什么？');
-  el.welcomePanel.querySelector('.pitch').textContent = tr('随时可以在「调整路线」里换词书。');
+    </details><button type="button" class="btn btn-ghost" data-guide="skip"></button>`;
+  el.welcomePanel.querySelector('h2').textContent = tr('边跑边背单词');
+  el.welcomePanel.querySelector('.pitch').textContent = tr('拖着狐狸，撞进写着正确意思的门。');
+  el.welcomePanel.querySelector('.welcome-books').open = openBooks;
+  el.welcomePanel.querySelector('summary').textContent = tr('词书：{bank} · 点这里换', { bank: bankLabel(findBank(settings.bankId) ?? nativeBanks()[0]) });
   const [examLegend, levelLegend] = el.welcomePanel.querySelectorAll('legend');
   examLegend.textContent = tr('考试词库');
   levelLegend.textContent = tr('按等级');
@@ -2112,8 +2117,8 @@ function showWelcome(step) {
   el.welcomePanel.querySelector('.welcome-languages').hidden = targets.length < 2;
   renderWelcomeLevels();
   const next = el.welcomePanel.querySelector('[data-guide="next"]');
-  next.textContent = step === 'book' ? tr('下一步：试跑一段') : tr('就背这个');
-  el.welcomePanel.querySelector('[data-guide="skip"]').textContent = step === 'book' ? tr('跳过引导') : tr('回到首页');
+  next.textContent = step === 'book' ? tr('开跑') : tr('就背这个');
+  el.welcomePanel.querySelector('[data-guide="skip"]').textContent = step === 'book' ? tr('跳过试跑，去首页') : tr('回到首页');
   next.focus({ preventScroll: true });
 }
 
@@ -2164,6 +2169,8 @@ el.welcomePanel.addEventListener('change', (event) => {
     chooseBank(value);
     // A bank lives in one group only, so the other group's choice is cleared by hand.
     el.welcomePanel.querySelectorAll('input[name="guide-bank"]').forEach((input) => { input.checked = input.value === value; });
+    const summary = el.welcomePanel.querySelector('.welcome-books summary');
+    if (summary) summary.textContent = tr('词书：{bank} · 点这里换', { bank: bankLabel(findBank(value) ?? nativeBanks()[0]) });
   }
 });
 el.welcomePanel.addEventListener('click', (event) => {

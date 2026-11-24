@@ -125,7 +125,9 @@ export function profileHtml({ profile, banks, allBanks = banks, bankId, filter, 
   const unlocked = ACHIEVEMENTS.filter((achievement) => profile.achievements[achievement.id]).length;
   const history = profile.history.slice(0, 5).map((item) => {
     const label = bankName(item.bankId, allBanks);
-    return `<li><span>${escapeHtml(item.date)}</span><b>${escapeHtml(label)}</b><span>${item.modeId === 'endless' ? tr('无尽') : tr('旅程')} · ${escapeHtml(tr(DIFFICULTIES[item.difficultyId]?.label ?? ''))}</span><span>${item.firstCorrect}/${item.firstTotal}</span><span class="history-score">${tr('{n} 分', { n: item.score })}${item.topTier ? ` · ▲${item.topTier}` : item.boss ? ` · ${tr('守门人')} ✓` : ''}</span></li>`;
+    // 没跑过的词库不列出来，不然新玩家看到的是一整屏横线。
+  const played = [...banks, ...mixedRecords(profile, allBanks)].filter((item) => profile.bestScore[item.id] != null || profile.bestScore[`${item.id}:endless`] != null);
+  return `<li><span>${escapeHtml(item.date)}</span><b>${escapeHtml(label)}</b><span>${item.modeId === 'endless' ? tr('无尽') : tr('旅程')} · ${escapeHtml(tr(DIFFICULTIES[item.difficultyId]?.label ?? ''))}</span><span>${item.firstCorrect}/${item.firstTotal}</span><span class="history-score">${tr('{n} 分', { n: item.score })}${item.topTier ? ` · ▲${item.topTier}` : item.boss ? ` · ${tr('守门人')} ✓` : ''}</span></li>`;
   }).join('');
   return `
     <div class="results-head">
@@ -141,7 +143,7 @@ export function profileHtml({ profile, banks, allBanks = banks, bankId, filter, 
       <div class="stat"><b>${masteredCount(profile)}</b><span>${tr('已掌握词')}</span></div>
     </div>
     <h3>${tr('各词库最高分')}</h3>
-    <div class="best-grid">${[...banks, ...mixedRecords(profile, allBanks)].map((item) => `<div><span>${escapeHtml(item.mix ? item.label : bankLabel(item))}</span><b>${tr('旅程')} ${profile.bestScore[item.id] ?? '—'} · ${tr('无尽')} ${profile.bestScore[`${item.id}:endless`] ?? '—'}${profile.bestTier?.[item.id] > 1 ? ` ▲${profile.bestTier[item.id]}` : ''}</b></div>`).join('')}</div>
+    <div class="best-grid">${played.length ? '' : `<p class="empty">${tr('跑完一趟，这里会记下各词库的最高分。')}</p>`}${played.map((item) => `<div><span>${escapeHtml(item.mix ? item.label : bankLabel(item))}</span><b>${tr('旅程')} ${profile.bestScore[item.id] ?? '—'} · ${tr('无尽')} ${profile.bestScore[`${item.id}:endless`] ?? '—'}${profile.bestTier?.[item.id] > 1 ? ` ▲${profile.bestTier[item.id]}` : ''}</b></div>`).join('')}</div>
     <h3>${tr('成就')} ${unlocked}/${ACHIEVEMENTS.length}</h3>
     <ul class="achievements">${ACHIEVEMENTS.map((achievement) => `<li class="${profile.achievements[achievement.id] ? 'got' : ''}"><span class="icon medal" data-icon="medal"></span><b>${tr(achievement.name)}</b><small>${tr(achievement.desc)}</small></li>`).join('')}</ul>
     <h3>${tr('单词本')}</h3>

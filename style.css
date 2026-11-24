@@ -428,3 +428,11 @@ input[type="range"] { width: 100%; accent-color: var(--yellow); cursor: pointer;
 
 /* B 站 Toy 版：只有一种语言时把语言选项收起来。 */
 .chips[hidden] { display: none; }
+
+/* B 站 Toy 版：在 App 里用手指玩。键盘提示收起来，文字链接给够手指点的地方。 */
+kbd { display: none !important; }
+.btn-ghost { min-height: 40px; padding: 8px 14px; align-items: center; justify-content: center; font-size: 13px; }
+.stage[data-size="sm"] .btn-ghost { font-size: 13px; }
+.welcome-books { margin: 14px 0 0; text-align: left; }
+.welcome-books summary { padding: 10px 0; color: var(--silver); font-size: 13px; text-align: center; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.welcome-books summary::-webkit-details-marker { display: none; }

@@ -5,7 +5,7 @@ import { emptyProfile, saveProfile } from './profile.js';
 export function createCloudProfile({ getProfile, setProfile, status }) {
   return {
     ready: true,
-    async init() { status('进度保存在这台设备的浏览器里'); },
+    async init() { status('进度自动保存'); },
     record() { saveProfile(getProfile()); },
     async importLocal() {},
     async reset() {
