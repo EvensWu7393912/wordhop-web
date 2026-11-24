@@ -1,5 +1,5 @@
 import { newCanvas } from './canvas-factory.js';
-import { BIOMES, PAL, buildBookworm, buildCharacter, buildCoin, buildDecals, buildItemIcons, buildMirror, buildOwl, buildProps } from './sprites.js';
+import { BIOMES, PAL, buildBookworm, buildCharacter, buildCoin, buildDecals, buildItemIcons, buildMirror, buildOwl, buildProps, buildSoldier, SOLDIER, SOLDIER_TONES } from './sprites.js';
 import { GATEKEEPER_INFO } from './climb.js';
 import { tr } from './i18n.js';
 import { MAX_PLOTS, plotRect } from './farm.js';
@@ -310,6 +310,8 @@ export function createRenderer(canvas) {
     keepers: { owl: buildOwl(), mirror: buildMirror(), bookworm: buildBookworm() }, characters: new Map(),
   };
   let softArt = null;
+  const soldiers = new Map();
+  const soldierArt = (tone) => { if (!soldiers.has(tone)) soldiers.set(tone, buildSoldier(tone)); return soldiers.get(tone); };
   const grounds = new Map();
   const texts = new Map();
   const layouts = new Map();
@@ -442,7 +444,7 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawGate(gate, row, time, fogLine) {
+  function drawGate(gate, row, time, fogLine, bearer = null) {
     const { width, state } = gate;
     const x = gate.x + (row.offsetX ?? 0);
     const y = row.y;
@@ -478,11 +480,23 @@ export function createRenderer(canvas) {
       return;
     }
 
-    // Shadow and posts.
-    ctx.fillStyle = 'rgba(26,28,44,.28)';
-    ctx.fillRect(x + 3, Math.round(y) + GATE.height - 1, width - 2, 3);
+    // 狐狸勇士版：牌子是小兵背上的旗，一根旗杆斜着插回他背上；没有门柱和门洞。
     const postTop = Math.round(y) + GATE.boardHeight - 2;
-    for (const px of [x + 1, x + width - 4]) {
+    if (bearer) {
+      const fromX = Math.round(x + width / 2);
+      const toX = Math.round(bearer.x + Math.sign(fromX - bearer.x) * 7);
+      const toY = Math.round(bearer.y + 8);
+      const steps = Math.max(1, Math.abs(toX - fromX), Math.abs(toY - postTop));
+      for (let i = 0; i <= steps; i += 1) {
+        const px = Math.round(fromX + (toX - fromX) * (i / steps));
+        const py = Math.round(postTop + (toY - postTop) * (i / steps));
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(px - 1, py, 3, 2);
+        ctx.fillStyle = PAL.straw;
+        ctx.fillRect(px, py, 1, 1);
+      }
+    }
+    for (const px of bearer ? [] : [x + 1, x + width - 4]) {
       ctx.fillStyle = PAL.ink;
       ctx.fillRect(px - 1, postTop, 5, GATE.postHeight + 2);
       ctx.fillStyle = PAL.wood;
@@ -490,16 +504,18 @@ export function createRenderer(canvas) {
       ctx.fillStyle = PAL.sand;
       ctx.fillRect(px, postTop, 1, GATE.postHeight + 1);
     }
-    // The opening shimmers so it reads as a doorway rather than a wall.
-    const glow = state === 'hit-good' || state === 'reveal' ? PAL.lime : PAL.cyan;
-    ctx.globalAlpha = (gate.alpha ?? 1) * (state === 'reveal' ? 0.55 : 0.2);
-    ctx.fillStyle = glow;
-    ctx.fillRect(x + 4, postTop + 1, width - 8, GATE.postHeight);
-    ctx.globalAlpha = (gate.alpha ?? 1) * 0.35;
-    const band = Math.floor((time * 18 + x) % GATE.postHeight);
-    ctx.fillStyle = PAL.white;
-    ctx.fillRect(x + 4, postTop + 1 + band, width - 8, 1);
-    ctx.globalAlpha = gate.alpha ?? 1;
+    if (!bearer) {
+      // The opening shimmers so it reads as a doorway rather than a wall.
+      const glow = state === 'hit-good' || state === 'reveal' ? PAL.lime : PAL.cyan;
+      ctx.globalAlpha = (gate.alpha ?? 1) * (state === 'reveal' ? 0.55 : 0.2);
+      ctx.fillStyle = glow;
+      ctx.fillRect(x + 4, postTop + 1, width - 8, GATE.postHeight);
+      ctx.globalAlpha = (gate.alpha ?? 1) * 0.35;
+      const band = Math.floor((time * 18 + x) % GATE.postHeight);
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(x + 4, postTop + 1 + band, width - 8, 1);
+      ctx.globalAlpha = gate.alpha ?? 1;
+    }
 
     // Sign board: ink rim, wooden frame, white face.
     const fill = state === 'hit-good' || state === 'reveal' ? PAL.lime : state === 'hit-bad' ? PAL.red : PAL.white;
@@ -507,9 +523,9 @@ export function createRenderer(canvas) {
     const bx = left + shake;
     ctx.fillStyle = blink ? PAL.lime : PAL.ink;
     ctx.fillRect(bx, top, boardWidth, boardHeight);
-    ctx.fillStyle = state === 'reveal' ? PAL.green : PAL.wood;
+    ctx.fillStyle = state === 'reveal' ? PAL.green : bearer ? bearer.colors[1] : PAL.wood;
     ctx.fillRect(bx + 1, top + 1, boardWidth - 2, boardHeight - 2);
-    ctx.fillStyle = state === 'reveal' ? PAL.teal : PAL.bark;
+    ctx.fillStyle = state === 'reveal' ? PAL.teal : bearer ? bearer.colors[0] : PAL.bark;
     ctx.fillRect(bx + 1, top + boardHeight - 3, boardWidth - 2, 2);
     ctx.fillStyle = fill;
     ctx.fillRect(bx + 2, top + 2, boardWidth - 4, boardHeight - 5);
@@ -746,6 +762,57 @@ export function createRenderer(canvas) {
     ctx.fillStyle = 'rgba(26,28,44,.22)';
     ctx.fillRect(Math.round(coin.x) - 2, Math.round(coin.y) + COIN_SIZE, 5, 1);
     ctx.drawImage(frame, Math.round(coin.x - COIN_SIZE / 2), Math.round(coin.y - hover));
+  }
+
+  /** 背旗的小兵：站在这一排旗子中间。砍对了倒下，砍错了他往前顶一下。 */
+  function drawSoldier(bearer, time) {
+    const hit = bearer.gates.find((gate) => gate.state === 'hit-good');
+    const bad = bearer.gates.find((gate) => gate.state === 'hit-bad');
+    const frames = soldierArt(bearer.tone);
+    const scale = 2;
+    const put = (image, px, py) => ctx.drawImage(image, px, py, SOLDIER.width * scale, SOLDIER.height * scale);
+    const x = Math.round(bearer.x - (SOLDIER.width * scale) / 2);
+    let y = Math.round(bearer.y) - 6;
+    ctx.save();
+    ctx.globalAlpha = bearer.alpha;
+    if (hit) {
+      ctx.globalAlpha = bearer.alpha * Math.max(0, 1 - hit.stateT / 0.6);
+      put(hit.stateT < 0.12 ? frames.idle : frames.down, x, y + (hit.stateT < 0.12 ? 0 : 3));
+      if (hit.stateT < 0.2) {
+        // 一道刀光。
+        ctx.globalAlpha = 1 - hit.stateT / 0.2;
+        ctx.fillStyle = PAL.white;
+        for (let i = 0; i < 32; i += 1) ctx.fillRect(x - 3 + i, y + 24 - Math.round(i * 0.8), 2, i > 6 && i < 26 ? 3 : 1);
+      }
+      ctx.restore();
+      return;
+    }
+    if (bad) y += bad.stateT < 0.25 ? Math.round(Math.sin((bad.stateT / 0.25) * Math.PI) * 5) : 0;
+    ctx.fillStyle = 'rgba(26,28,44,.28)';
+    ctx.fillRect(x + 4, y + SOLDIER.height * scale - 2, SOLDIER.width * scale - 8, 3);
+    put(Math.floor(time * 4 + bearer.x) % 2 ? frames.step : frames.idle, x, y);
+    ctx.restore();
+  }
+
+  /** 大将的名号：一个超长单词，下面一条血槽。 */
+  function drawBossName(boss, top) {
+    if (!boss.word) return;
+    const size = [16, 12, 10, 8].find((value) => textWidth(boss.word, value, view.density, false) <= view.width - 10) ?? 8;
+    const label = text(boss.word, boss.hitT > 0 ? PAL.red : PAL.yellow, PAL.ink, size);
+    const shake = boss.hitT > 0 ? Math.round(Math.sin(boss.hitT * 60) * 2) : 0;
+    const y = top + OWL.height + 3;
+    blit(label, Math.round(view.width / 2 - W(label) / 2) + shake, y);
+    const barWidth = Math.min(view.width - 40, 140);
+    const bx = Math.round(view.width / 2 - barWidth / 2);
+    const by = y + H(label) + 2;
+    ctx.fillStyle = PAL.ink;
+    ctx.fillRect(bx - 1, by - 1, barWidth + 2, 6);
+    ctx.fillStyle = PAL.dusk;
+    ctx.fillRect(bx, by, barWidth, 4);
+    ctx.fillStyle = PAL.red;
+    ctx.fillRect(bx, by, Math.round(barWidth * (boss.hp / Math.max(1, boss.total))), 4);
+    ctx.fillStyle = PAL.ink;
+    for (let i = 1; i < boss.total; i += 1) ctx.fillRect(bx + Math.round((barWidth * i) / boss.total), by, 1, 4);
   }
 
   function drawOwl(boss, top, time) {
@@ -1180,14 +1247,20 @@ export function createRenderer(canvas) {
         row.stalls.forEach((stall) => { if (stall.state !== 'gone') drawables.push({ base: row.y + STALL.height, draw: () => drawStall(stall, row, time) }); });
         continue;
       }
-      for (const gate of row.gates) {
-        if (gate.state === 'gone') continue;
-        drawables.push({ base: row.y + GATE.height, draw: () => drawGate(gate, row, time, scene.fogLine) });
-      }
+      // 狐狸勇士版：每一排旗子由一个小兵背着；大将战里是他放出来的分身。
+      const live = row.gates.filter((gate) => gate.state !== 'gone');
+      const tone = scene.boss ? 'clone' : (SOLDIER_TONES[biomeId] ? biomeId : 'town');
+      const bearer = live.length && !isSoft() ? {
+        x: row.gates.reduce((sum, gate) => sum + gate.x + gate.width / 2, 0) / row.gates.length + (row.offsetX ?? 0),
+        y: row.y + GATE.boardHeight + 5, tone, colors: SOLDIER_TONES[tone], gates: live,
+        alpha: Math.min(...live.map((gate) => gate.alpha ?? 1)) * (scene.boss ? 0.85 : 1),
+      } : null;
+      for (const gate of live) drawables.push({ base: row.y + GATE.height, draw: () => drawGate(gate, row, time, scene.fogLine, bearer) });
+      if (bearer) drawables.push({ base: row.y + GATE.height + 2, draw: () => drawSoldier(bearer, time) });
     }
     if (scene.runner) drawables.push({ base: scene.runner.y + RUNNER.height, draw: () => drawRunner(scene.runner, time) });
     drawables.sort((a, b) => a.base - b.base).forEach((item) => item.draw());
-    if (scene.boss) drawOwl(scene.boss, scene.playTop + 1, time);
+    if (scene.boss) { drawOwl(scene.boss, scene.playTop + 1, time); drawBossName(scene.boss, scene.playTop + 1); }
 
     drawParticles(scene.particles);
     drawFloaters(scene.floaters);

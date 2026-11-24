@@ -492,6 +492,65 @@ export function buildItemIcons() {
 }
 
 // Doctor Owl wears a mortarboard and sits on a book. Left halves are mirrored; details are stamped after.
+// 狐狸勇士版：背旗的小兵。正面朝下迎着玩家，旗杆由渲染器另画。
+const SOLDIER_ROWS = {
+  idle: [
+    '....kkkkkk....',
+    '...khhhhhhk...',
+    '..khhHHHHhhk..',
+    '..khffffffhk..',
+    '..kfkffffkfk..',
+    '..kffffffffk..',
+    '.kkaaaaaaaakk.',
+    'kfkaAAAAAAakfk',
+    'kfkaAAAAAAakfk',
+    '.kkaaaaaaaakk.',
+    '..kaakkkkaak..',
+    '..kbbk..kbbk..',
+    '..kkkk..kkkk..',
+  ],
+  step: [
+    '....kkkkkk....',
+    '...khhhhhhk...',
+    '..khhHHHHhhk..',
+    '..khffffffhk..',
+    '..kfkffffkfk..',
+    '..kffffffffk..',
+    '.kkaaaaaaaakk.',
+    'kfkaAAAAAAakfk',
+    'kfkaAAAAAAakfk',
+    '.kkaaaaaaaakk.',
+    '..kaakkkkaak..',
+    '.kbbk....kbbk.',
+    '.kkkk....kkkk.',
+  ],
+  down: [
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+    '.kkkkkkkkkkkk.',
+    'khhhffxfxaaaak',
+    'khHhffffaAAabk',
+    'khhhffxfxaaaak',
+    '.kkkkkkkkkkkk.',
+    '..............',
+    '..............',
+  ],
+};
+export const SOLDIER = Object.freeze({ width: 14, height: 13 });
+export const SOLDIER_TONES = Object.freeze({
+  town: [PAL.blue, PAL.sky], snow: [PAL.teal, PAL.cyan], dusk: [PAL.plum, PAL.red], forest: [PAL.pine, PAL.green],
+  clone: [PAL.dusk, PAL.plum],
+});
+export function buildSoldier(tone) {
+  const [dark, light] = SOLDIER_TONES[tone] ?? SOLDIER_TONES.town;
+  const legend = { k: PAL.ink, h: PAL.slate, H: PAL.silver, f: PAL.sand, a: dark, A: light, b: PAL.bark, x: PAL.red };
+  return Object.fromEntries(Object.entries(SOLDIER_ROWS).map(([pose, rows]) => [pose, paint(rows, legend)]));
+}
+
 const OWL_HALF = [
   '....kkkkkkkk',
   '..kkmmmmmmmm',

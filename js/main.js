@@ -22,6 +22,7 @@ import { BANK_INFO, CUSTOM_PREFIX, TARGET_LANGUAGES, bankLanguage, banksFor, cus
 import { CHINESE_BANKS } from './zh-words.js';
 import { NATIVE_LANGUAGES, bankLabel, guessNativeLanguage, languageName, nativeLocale, setNativeLanguage, tr } from './i18n.js';
 import { createAudio } from './audio.js';
+import { pickLongWord } from './long-words.js';
 
 const $ = (selector) => document.querySelector(selector);
 const el = {
@@ -550,7 +551,9 @@ function beginStop() {
     const kind = journey.climb ? gatekeeperFor(journey.climb.tier) : 'owl';
     // In the climb the hearts count down to the pass mark; the journey's owl needs every answer.
     const pass = journey.climb ? passMark(count) : count;
-    game.boss = { kind, hp: pass, total: pass, questions: count, correct: 0, hitT: 0, laughT: 0, enterT: 0, defeatedT: 0 };
+    const [longWord, longMeaning] = pickLongWord(game.lastLongWord);
+    game.lastLongWord = longWord;
+    game.boss = { kind, hp: pass, total: pass, questions: count, correct: 0, hitT: 0, laughT: 0, enterT: 0, defeatedT: 0, word: longWord, wordMeaning: longMeaning };
     journey.bossTotal += count;
     const missed = journey.misses.size;
     if (journey.climb) {
