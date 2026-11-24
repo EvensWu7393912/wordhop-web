@@ -49,7 +49,7 @@ const el = {
 /* ---------- Settings survive a refresh; storage failures fall back to defaults ---------- */
 
 const SETTINGS_KEY = 'word-hop:settings';
-const DEFAULTS = { nativeLanguage: 'zh', bankId: 'cet4', mixing: false, startTier: 1, modeId: 'journey', difficultyId: 'standard', layoutId: 'classic', speed: 1, characterId: 'fox', artStyle: 'pixel', voice: true, sound: true, music: true, onboarded: false };
+const DEFAULTS = { nativeLanguage: 'zh', bankId: 'kaoyan', mixing: false, startTier: 1, modeId: 'journey', difficultyId: 'standard', layoutId: 'classic', speed: 1, characterId: 'fox', artStyle: 'pixel', voice: true, sound: true, music: true, onboarded: false };
 // Saved settings from before 0.3.0 belong to Chinese speakers; a first visit follows the browser's language.
 const firstVisitLanguage = () => guessNativeLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
 let WORD_INDEX = new Map();
@@ -1328,6 +1328,7 @@ function buildSetup() {
   el.nativeChips.replaceChildren(...NATIVE_LANGUAGES.map((language) => chip('native', language.id, language.label,
     tr('界面和释义'), language.id === settings.nativeLanguage)));
   el.nativeChips.closest('fieldset').hidden = NATIVE_LANGUAGES.length < 2;
+  el.styleChips.closest('fieldset').hidden = ART_STYLES.length < 2;
   const mixable = mixableLanguages(settings.nativeLanguage);
   el.mixToggleLabel.hidden = mixable.length < 2;
   el.languageChips.closest('fieldset').hidden = mixable.length < 2 && TARGET_LANGUAGES.filter((language) => nativeBanks().some((bank) => bank.language === language.id)).length < 2;

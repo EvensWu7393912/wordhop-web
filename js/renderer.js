@@ -10,7 +10,8 @@ export const ART_WIDTH = 240;
 export const FONT_FAMILY = '"Fusion Pixel 12px Proportional Simplified Chinese"';
 const SOFT_FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif';
 /** Art styles: chunky pixels scaled up, or smooth shapes painted at screen resolution. */
-export const ART_STYLES = Object.freeze(['pixel', 'soft']);
+// B 站参赛版只留像素画风。
+export const ART_STYLES = Object.freeze(['pixel']);
 export const GATE = Object.freeze({ boardHeight: 16, postHeight: 12, height: 28 });
 export const FORK = Object.freeze({ boardHeight: 30, postHeight: 10, height: 40 });
 export const STALL = Object.freeze({ awning: 7, height: 28 });

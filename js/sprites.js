@@ -669,5 +669,5 @@ export const BIOMES = Object.freeze({
 
 export const BANK_BIOME = Object.freeze({
   everyday: 'town', travel: 'forest', challenge: 'snow',
-  cet4: 'town', cet6: 'snow', ielts: 'dusk', toefl: 'forest', mixed: 'dusk',
+  kaoyan: 'town', cet4: 'town', cet6: 'snow', ielts: 'dusk', toefl: 'forest', mixed: 'dusk',
 });
