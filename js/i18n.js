@@ -6,12 +6,9 @@ import { DE, EN, ES, FR } from './i18n-strings.js';
  * translation shows Chinese rather than a key. `{name}` placeholders are filled from `params`.
  * The WeChat edition never switches language, so it keeps reading the Chinese originals.
  */
+// B 站 Toy 版：界面只有中文。
 export const NATIVE_LANGUAGES = Object.freeze([
   { id: 'zh', label: '中文', locale: 'zh-CN' },
-  { id: 'en', label: 'English', locale: 'en' },
-  { id: 'es', label: 'Español', locale: 'es' },
-  { id: 'de', label: 'Deutsch', locale: 'de' },
-  { id: 'fr', label: 'Français', locale: 'fr' },
 ]);
 
 const TABLES = { en: EN, es: ES, de: DE, fr: FR };

@@ -49,7 +49,7 @@ const el = {
 /* ---------- Settings survive a refresh; storage failures fall back to defaults ---------- */
 
 const SETTINGS_KEY = 'word-hop:settings';
-const DEFAULTS = { nativeLanguage: 'zh', bankId: 'en-A1', mixing: false, startTier: 1, modeId: 'journey', difficultyId: 'standard', layoutId: 'classic', speed: 1, characterId: 'fox', artStyle: 'soft', voice: true, sound: true, music: true, onboarded: false };
+const DEFAULTS = { nativeLanguage: 'zh', bankId: 'en-A1', mixing: false, startTier: 1, modeId: 'journey', difficultyId: 'standard', layoutId: 'classic', speed: 1, characterId: 'fox', artStyle: 'pixel', voice: true, sound: true, music: true, onboarded: false };
 // Saved settings from before 0.3.0 belong to Chinese speakers; a first visit follows the browser's language.
 const firstVisitLanguage = () => guessNativeLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);
 let WORD_INDEX = new Map();
@@ -1327,8 +1327,10 @@ function buildSetup() {
   el.styleChips.replaceChildren(...ART_STYLES.map((id) => chip('style', id, tr(STYLE_TEXT[id][0]), tr(STYLE_TEXT[id][1]), id === settings.artStyle)));
   el.nativeChips.replaceChildren(...NATIVE_LANGUAGES.map((language) => chip('native', language.id, language.label,
     tr('界面和释义'), language.id === settings.nativeLanguage)));
+  el.nativeChips.closest('fieldset').hidden = NATIVE_LANGUAGES.length < 2;
   const mixable = mixableLanguages(settings.nativeLanguage);
   el.mixToggleLabel.hidden = mixable.length < 2;
+  el.languageChips.closest('fieldset').hidden = mixable.length < 2 && TARGET_LANGUAGES.filter((language) => nativeBanks().some((bank) => bank.language === language.id)).length < 2;
   el.mixToggle.checked = settings.mixing;
   if (settings.mixing) renderMixChips(mixable);
   else {
@@ -2107,6 +2109,7 @@ function showWelcome(step) {
     tr('{n} 词', { n: bank.count }), bank.id === settings.bankId)));
   const targets = TARGET_LANGUAGES.filter((language) => nativeBanks().some((bank) => bank.language === language.id && bank.level));
   el.welcomePanel.querySelector('.welcome-languages').replaceChildren(...targets.map((language) => chip('guide-language', language.id, languageName(language.id), '', language.id === welcomeLanguage)));
+  el.welcomePanel.querySelector('.welcome-languages').hidden = targets.length < 2;
   renderWelcomeLevels();
   const next = el.welcomePanel.querySelector('[data-guide="next"]');
   next.textContent = step === 'book' ? tr('下一步：试跑一段') : tr('就背这个');

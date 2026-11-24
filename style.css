@@ -425,3 +425,6 @@ input[type="range"] { width: 100%; accent-color: var(--yellow); cursor: pointer;
 .store-features b { display: block; font-weight: 400; color: var(--white); }
 .store-message { margin: 0 0 12px; color: var(--cyan); }
 .store-panel .btn-primary:disabled { opacity: .5; cursor: default; }
+
+/* B 站 Toy 版：只有一种语言时把语言选项收起来。 */
+.chips[hidden] { display: none; }

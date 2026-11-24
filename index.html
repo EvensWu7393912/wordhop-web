@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1a1c2c" />
     <meta name="description" content="像素跑酷背单词：走位穿过正确的单词之门。" data-i18n-attr="content" />
-    <title>单词岔路口 · Word Hop</title>
+    <title>单词快跑 · Word Hop</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%231a1c2c' d='M1 0h1v1h1v1h1v1h8V2h1V1h1V0h1v16H0V0z'/%3E%3Cpath fill='%23ef7d57' d='M1 3h14v6H1z'/%3E%3Cpath fill='%23f4f4f4' d='M1 9h14v4H2v-1H1z'/%3E%3Cpath fill='%231a1c2c' d='M4 6h2v2H4zm6 0h2v2h-2zM7 9h2v1H7z'/%3E%3Cpath fill='%2341a6f6' d='M3 14h10v2H3z'/%3E%3C/svg%3E" />
     <!-- Fusion Pixel (OFL-1.1). unicode-range slices mean only the glyphs on screen are downloaded. -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vp-tw/cjk-web-fonts-fusion-pixel-font@0.0.1/dist/12px/proportional/zh_hans/Fusion-Pixel-12px-Proportional-Simplified-Chinese.css" />
+    <link rel="stylesheet" href="./third-party/fusion-pixel/font.css" />
     <link rel="stylesheet" href="./style.css" />
     <script>
       // If the game modules never load, say so instead of leaving buttons that do nothing.
@@ -20,7 +20,7 @@
   </head>
   <body>
     <main class="app">
-      <section class="stage" id="stage" data-phase="title" aria-label="单词岔路口游戏" data-i18n-attr="aria-label">
+      <section class="stage" id="stage" data-phase="title" aria-label="单词快跑游戏" data-i18n-attr="aria-label">
         <canvas id="world" role="img" aria-label="道路画面：移动鼠标、拖动或按方向键，带角色穿过正确的门" data-i18n-attr="aria-label"></canvas>
 
         <header class="hud" id="hud">
@@ -50,10 +50,10 @@
         <div class="overlay" id="title-screen">
           <div class="panel title-panel">
             <canvas class="portrait" id="title-portrait" width="16" height="16" aria-hidden="true"></canvas>
-            <h1 data-i18n>单词岔路口</h1>
+            <h1 data-i18n>单词快跑</h1>
             <p class="subtitle" data-i18n>WORD HOP</p>
             <p class="pitch" id="title-pitch">碰写着正确答案的门，不会就从门缝绕开。<br />每到岔路口挑一条路，终点有守门人等你。</p>
-            <p class="boot-error" role="alert" data-i18n>游戏脚本没加载成功，按钮暂时没反应。刷新页面试试；还不行就在终端重新运行 <code>npm run dev</code>。</p>
+            <p class="boot-error" role="alert" data-i18n>游戏脚本没加载成功，按钮暂时没反应。刷新页面试试。</p>
             <p class="summary" id="setup-summary"></p>
             <button type="button" class="btn btn-ghost" id="change-book" data-i18n>换词书</button>
             <p class="cloud-status" id="cloud-status" role="status" data-i18n>正在读取档案…</p>
@@ -70,8 +70,8 @@
               <fieldset><legend data-i18n>学习语言</legend><label class="toggle mix-toggle" id="mix-toggle-label"><input type="checkbox" id="mix-toggle" /><span data-i18n>混合多种语言</span></label><div class="chips" id="language-chips"></div></fieldset>
               <fieldset><legend data-i18n>词汇等级 / 词库</legend><div class="chips" id="bank-chips"></div></fieldset>
               <fieldset id="lists-field" hidden><legend data-i18n>我的词表</legend><p class="bank-note" id="lists-locked" hidden data-i18n>导入自己的单词来练习，这是完整版功能。</p><div class="chips" id="list-chips"></div><button type="button" class="btn btn-ghost" id="manage-lists" data-i18n>新建 / 管理词表</button></fieldset>
-              <p class="bank-note" id="bank-note">A1 → A2 → B1 → B2 → C1 → C2 按词频分级，每种语言约 6,000 词，参照 CEFR，但不是官方词表或能力测评；每级前 24 词为人工编写，其余取自开放词典，A1 已人工复核。词汇等级不影响跑速。<a href="./third-party/FREQUENCY-WORDS-LICENSE.txt" target="_blank" rel="noopener">词库来源与许可</a><br />考试词库来自 ECDICT 的分类标记；非官方完整考纲，自动提取的释义仍需人工复核。<a href="./third-party/ECDICT-LICENSE" target="_blank" rel="noopener">数据许可</a></p>
-              <p class="bank-note" id="bank-note-native" hidden><span data-i18n>A1 → A2 → B1 → B2 → C1 → C2 按词频分级，每种语言约 6,000 词，参照 CEFR，但不是官方词表或能力测评；每级前 24 词为人工编写，其余取自开放词典，A1 已人工复核。词汇等级不影响跑速。</span> <a href="./third-party/FREQUENCY-WORDS-LICENSE.txt" target="_blank" rel="noopener" data-i18n>词库来源与许可</a></p>
+              <p class="bank-note" id="bank-note">A1 → A2 → B1 → B2 → C1 → C2 按词频分级，约 6,000 词，参照 CEFR，但不是官方词表或能力测评；每级前 24 词为人工编写，其余取自开放词典，A1 已人工复核。词汇等级不影响跑速。词频来自 wordfreq（CC BY-SA 4.0）。<br />考试词库来自 ECDICT 的分类标记；非官方完整考纲，自动提取的释义仍需人工复核。ECDICT 以 MIT 许可发布。</p>
+              <p class="bank-note" id="bank-note-native" hidden><span data-i18n>A1 → A2 → B1 → B2 → C1 → C2 按词频分级，约 6,000 词，参照 CEFR，但不是官方词表或能力测评；每级前 24 词为人工编写，其余取自开放词典，A1 已人工复核。词汇等级不影响跑速。</span></p>
               <fieldset><legend data-i18n>模式</legend><div class="chips" id="mode-chips"></div></fieldset>
               <fieldset id="start-field" hidden><legend data-i18n>起点</legend><div class="chips" id="start-chips"></div></fieldset>
               <fieldset><legend data-i18n>玩法难度</legend><div class="chips" id="difficulty-chips"></div></fieldset>

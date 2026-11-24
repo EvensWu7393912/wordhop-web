@@ -1,5 +1,9 @@
 # 单词快跑 · 网页版
 
+> **这是 `bilibili-toy` 分支：B 站 AI 创造公开赛的参赛版**，传到 B 站 Toy 平台用，不是 GitHub Pages 上那一版（那是 `main`，推上去就上线）。
+> 和 `main` 的不同：只学英语、界面只有中文；默认像素画风；字体打进包里（`third-party/fusion-pixel/`），不连任何外部地址；没有新窗口链接、没有自定义词表的输入框和文件上传（Toy 平台不允许）。
+> 打包：`sh pack-toy.sh`，出 `dist/单词快跑-toy.zip`，`index.html` 在压缩包根目录。规则和待办见 `项目/marketing/分析/活动-2026-11-24.md`。
+
 像素风的背单词跑酷小游戏，打开网页就能玩，不用下载、不用登录。
 
 **在线试玩：** https://evenswu7393912.github.io/wordhop-web/

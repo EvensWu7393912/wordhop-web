@@ -6,11 +6,9 @@
  */
 import { FREQUENCY_FIELDS, FREQUENCY_WORDS } from './frequency-words.js';
 
+// B 站 Toy 版：先只做英语。
 export const LANGUAGES = [
   { id: 'en', label: '英语', locale: 'en-US' },
-  { id: 'de', label: '德语', locale: 'de-DE' },
-  { id: 'es', label: '西班牙语', locale: 'es-ES' },
-  { id: 'fr', label: '法语', locale: 'fr-FR' },
 ];
 
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];

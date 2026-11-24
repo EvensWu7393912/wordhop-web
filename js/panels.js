@@ -155,7 +155,7 @@ export function profileHtml({ profile, banks, allBanks = banks, bankId, filter, 
     ${history ? `<h3>${tr('最近旅程')}</h3><ul class="history">${history}</ul>` : ''}
     <button type="button" class="btn btn-primary" data-close="profile">${tr('返回')}</button>
     <div class="panel-links"><button type="button" class="btn btn-ghost danger" id="reset-profile">${confirmReset ? tr('再点一次，确认清除全部记录') : tr('清除全部记录')}</button></div>
-    <p class="fineprint">${tr('游客档案保存在本机；用 ChatGPT 登录后结算记录同步到账户。旅程模式为 {stops} 站加守门人，无尽模式可随时结束并结算。一个词连续 {n} 次首答正确算「已掌握」。', { stops: JOURNEY.stops, n: MASTERY_STREAK })}</p>`;
+    <p class="fineprint">${tr('进度保存在这台设备上。旅程模式为 {stops} 站加守门人，无尽模式可随时结束并结算。一个词连续 {n} 次首答正确算「已掌握」。', { stops: JOURNEY.stops, n: MASTERY_STREAK })}</p>`;
 }
 
 /* ---------- My word lists (iOS full version) ---------- */
@@ -178,21 +178,9 @@ export function listsHtml({ lists, confirmDelete, notice = '' }) {
 }
 
 /** The editor. The preview below the text box is refreshed on its own so typing keeps the caret in place. */
-export function listEditorHtml({ draft, languages, native, editing }) {
-  const chips = languages.map((id) => `<label class="chip"><input type="radio" name="list-language" value="${id}"${id === draft.language ? ' checked' : ''} /><span><b>${escapeHtml(languageName(id))}</b></span></label>`).join('');
-  return `
-    <h2>${editing ? tr('编辑词表') : tr('新建词表')}</h2>
-    <form class="list-editor" novalidate>
-      <label class="field"><span>${tr('名称')}</span><input type="text" name="list-name" maxlength="${LIST_LIMITS.maxName}" value="${escapeHtml(draft.name)}" autocomplete="off" /></label>
-      <fieldset><legend>${tr('学习语言')}</legend><div class="chips">${chips}</div></fieldset>
-      <label class="field"><span>${tr('单词和{native}释义，每行一个', { native: languageName(native) })}</span>
-        <textarea name="list-text" rows="10" spellcheck="false" autocapitalize="off">${escapeHtml(draft.text)}</textarea></label>
-      <p class="bank-note">${tr('单词和释义之间可以用空格、Tab、=、-、冒号或逗号隔开。')}</p>
-      <label class="btn btn-ghost file-pick">${tr('从文件导入（CSV / TXT）')}<input type="file" name="list-file" accept=".csv,.txt,.tsv,text/csv,text/plain" /></label>
-      <div class="list-preview" aria-live="polite"></div>
-      <button type="submit" class="btn btn-primary" data-save>${tr('保存')}</button>
-      <div class="panel-links"><button type="button" class="btn btn-ghost" data-cancel>${tr('取消')}</button></div>
-    </form>`;
+// B 站 Toy 版没有自定义词表：平台不允许用户自由输入和上传文件。
+export function listEditorHtml() {
+  return '';
 }
 
 /** What the text currently gives: the word count, the lines that were skipped and what still blocks saving. */
